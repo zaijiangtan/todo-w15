@@ -9,7 +9,7 @@ import { NotFoundPage } from './pages/NotFoundPage';
 export function App() {
   return (
     <ThemeProvider>
-      <BrowserRouter>
+      <BrowserRouter basename={import.meta.env.BASE_URL}>
         <NavBar />
         <Routes>
           <Route path="/" element={<HomePage />} />

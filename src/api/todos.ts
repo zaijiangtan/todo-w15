@@ -6,8 +6,10 @@ import {
   type Todo,
   type TodoStats,
 } from '../core/todo';
+import { mockFetch } from './mockAdapter';
 
 export const API_BASE = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '');
+const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true';
 
 export type ApiErrorKind = 'network' | 'http' | 'business' | 'parse';
 
@@ -57,17 +59,19 @@ async function requestJson(
   const url = `${API_BASE}${path}`;
   let response: Response;
   try {
-    response = await fetch(url, {
-      method: options.method ?? 'GET',
-      signal: options.signal,
-      headers: {
-        ...(options.body !== undefined
-          ? { 'Content-Type': 'application/json' }
-          : {}),
-        ...options.headers,
-      },
-      body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
-    });
+    response = USE_MOCK
+      ? await mockFetch(path, options)
+      : await fetch(url, {
+          method: options.method ?? 'GET',
+          signal: options.signal,
+          headers: {
+            ...(options.body !== undefined
+              ? { 'Content-Type': 'application/json' }
+              : {}),
+            ...options.headers,
+          },
+          body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+        });
   } catch (err: unknown) {
     if (isAbortError(err)) throw err;
     throw new ApiError('network', '无法连接服务器，请检查网络或服务状态');
